@@ -110,6 +110,7 @@
     sz-llm                   ; agent-shell (+ sidebar)
     sz-terminal              ; eat terminal
     sz-docs                  ; devdocs
+    sz-mail                  ; wanderlust over mbsync/notmuch/msmtp
     sz-media)                ; radio, emms, discord, winpulse
   "Ordered modules loaded from lisp/.  Also used by `sz/emacs/reload'.")
 

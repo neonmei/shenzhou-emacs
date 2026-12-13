@@ -21,6 +21,7 @@
 (define-prefix-command 'sz-crypt-map)
 (define-prefix-command 'sz-git-map)
 (define-prefix-command 'sz-gh-map)
+(define-prefix-command 'sz-mail-map)
 
 ;;;; --- SPC p : project (was the editor.el `map! :leader' project block) --------
 
@@ -175,6 +176,13 @@
 (define-key sz-crypt-map "E" #'sz/gpg/encrypt-current)
 (define-key sz-crypt-map "D" #'sz/gpg/decrypt-current)
 
+;;;; --- SPC M : mail (Wanderlust, sz-mail.el) ----------------------------------
+
+(define-key sz-mail-map "m" #'wl)                 ; folder list
+(define-key sz-mail-map "M" #'wl-other-frame)     ; ... in its own frame
+(define-key sz-mail-map "c" #'compose-mail)       ; new message (wl draft)
+(define-key sz-mail-map "s" #'sz/mail/sync)       ; mbsync -a && notmuch new
+
 ;;;; --- Attach prefixes to C-c (mode-specific-map) ------------------------------
 ;; These mirror the SPC leader as C-c chords (SPC c <k> reaches them via keypad
 ;; too).  meow exposes the same prefixes on SPC via `meow-leader-define-key' in
@@ -193,6 +201,7 @@
 (define-key mode-specific-map "i" sz-insert-map)
 (define-key mode-specific-map "m" sz-mc-map)
 (define-key mode-specific-map "g" sz-git-map)
+(define-key mode-specific-map "M" sz-mail-map)
 
 ;;;; --- which-key labels --------------------------------------------------------
 
@@ -229,6 +238,11 @@
     "C-c n A" "archive completed" "SPC n A" "archive completed"
     "C-c g" "git"      "SPC g" "git"
     "C-c g h" "github" "SPC g h" "github"
+    "C-c M" "mail"     "SPC M" "mail"
+    "C-c M m" "wanderlust" "SPC M m" "wanderlust"
+    "C-c M M" "wanderlust (frame)" "SPC M M" "wanderlust (frame)"
+    "C-c M c" "compose" "SPC M c" "compose"
+    "C-c M s" "sync mail" "SPC M s" "sync mail"
     "C-c n t" "capture next"  "SPC n t" "capture next"
     "C-c n T" "capture inbox" "SPC n T" "capture inbox"))
 
