@@ -16,5 +16,18 @@
   :ensure t
   :commands (exercism exercism-configure))
 
+(use-package pdf-tools
+  :ensure t
+  :defer t
+  :init
+  (setq pdf-info-epdfinfo-program
+        (or (executable-find "epdfinfo") (sz/var "pdf-tools/epdfinfo")))
+  (make-directory (file-name-directory pdf-info-epdfinfo-program) t)
+  (pdf-loader-install)
+  :custom
+  (pdf-view-display-size 'fit-page)
+  (pdf-view-use-scaling t)
+  (pdf-view-resize-factor 1.1))
+
 (provide 'sz-docs)
 ;;; sz-docs.el ends here
