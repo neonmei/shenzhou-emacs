@@ -21,6 +21,7 @@
     (agent-shell-preferred-agent-config '(preselect . claude-code))
     (agent-shell-kimi-default-model-id "kimi-code/k3")
     (agent-shell-anthropic-default-model-id "opus")
+    (agent-shell-opencode-acp-command '("opencode2" "acp"))
     (agent-shell-session-restore-verbosity 'full)
     (agent-shell-show-cost-indicator t)
 ;   (agent-shell-prefer-viewport-interaction t)
