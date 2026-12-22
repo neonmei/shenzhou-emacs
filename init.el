@@ -61,6 +61,10 @@
 ;; built-ins and `require's see a fully initialised use-package.
 (elpaca-wait)
 
+(add-to-list 'elpaca-log-command-queries
+             '((elpaca-update-all elpaca-pull-all elpaca-update elpaca-pull)
+               . "#latest #update-log"))
+
 ;;;; --- Load configuration modules ----------------------------------------------
 
 ;; Add lisp/ and each of its category sub-directories (core/, ui/, editor/,
