@@ -50,6 +50,22 @@
   :ensure nil
   :defer t)
 
+(define-derived-mode jsonc-mode js-json-mode "JSONC")
+(add-to-list 'auto-mode-alist '("\\.jsonc\\'" . jsonc-mode))
+
+;;;; --- Formatting --------------------------------------------------------------
+
+;; On demand only (`M-x apheleia-format-buffer'); `apheleia-mode' is not hooked,
+;; so saving a JSON buffer leaves it untouched.
+(use-package apheleia
+  :ensure t
+  :commands (apheleia-format-buffer apheleia-mode)
+  :config
+  (setf (alist-get 'sz-prettier apheleia-formatters)
+        '("prettier" "--stdin-filepath" filepath))
+  (dolist (mode '(jsonc-mode js-json-mode json-ts-mode))
+    (setf (alist-get mode apheleia-mode-alist) 'sz-prettier)))
+
 ;;;; --- Flymake (diagnostics) ---------------------------------------------------
 
 (use-package flymake

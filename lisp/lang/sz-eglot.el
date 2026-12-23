@@ -74,11 +74,16 @@
   ;; Servers eglot doesn't know about out of the box (all declared in Nix).
   (add-to-list 'eglot-server-programs '((yaml-mode yaml-ts-mode) . ("yaml-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs
+               '((jsonc-mode (js-json-mode :language-id "json") json-ts-mode)
+                 . ("vscode-json-language-server" "--stdio"
+                    :initializationOptions (:provideFormatter t))))
+  (add-to-list 'eglot-server-programs
                '(beancount-mode . ("beancount-language-server" "--stdio"
                                    :initializationOptions
                                    sz-beancount-eglot-options)))
   (setq-default eglot-workspace-configuration
-                '(:gopls (:usePlaceholders t :staticcheck t :gofumpt t))))
+                '(:gopls (:usePlaceholders t :staticcheck t :gofumpt t)
+                  :json (:validate (:enable t)))))
 
 ;; LSP performance: route traffic through emacs-lsp-booster (already in Nix).
 (use-package eglot-booster
