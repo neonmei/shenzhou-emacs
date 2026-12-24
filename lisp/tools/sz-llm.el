@@ -29,16 +29,26 @@
   (setopt agent-shell-anthropic-authentication
           (agent-shell-anthropic-make-authentication :login t)))
 
-;; Sidebar add-on (bindings live in sz-keys: SPC a / C-c a).
+;; Sidebar add-on (bindings live in sz-keys: SPC p a / C-c p a).
+(declare-function agent-shell-select-config "agent-shell")
+(defvar agent-shell-sidebar-default-config)
+
+(defun sz/agent-shell--sidebar-select-config ()
+  "Select a sidebar agent, honoring any explicitly configured default."
+  (or agent-shell-sidebar-default-config
+      (agent-shell-select-config :prompt "Select sidebar agent: ")))
+
 (use-package agent-shell-sidebar
   :ensure (:host github :repo "cmacrae/agent-shell-sidebar")
   :after agent-shell
   :custom
+  (agent-shell-sidebar-default-config nil)
   (agent-shell-sidebar-locked nil)
   (agent-shell-sidebar-width "40%")
   :config
-  (setq agent-shell-sidebar-default-config
-        (agent-shell-anthropic-make-claude-code-config)))
+  ;; The sidebar's own picker predates agent-shell's config-maker functions.
+  (advice-add 'agent-shell-sidebar--select-config :override
+              #'sz/agent-shell--sidebar-select-config))
 
 (use-package agent-recall
   :ensure t
