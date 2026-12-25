@@ -5,9 +5,17 @@
 
 ;;;; --- Startup vs full dashboard ----------------------------------------------
 ;; The GTD and clocktable sections load org and scan every agenda file, archives
-;; included, so the automatic dashboard leaves them out.  They appear once it is
-;; opened by hand (SPC D, a new workspace) or refreshed with `g'; a daemon adds
-;; them itself after the idle preload in sz-org.el.
+;; included, so Emacs always starts with the light dashboard.  Unless
+;; `sz-dashboard-lightweight' is set, the idle preload in sz-org.el then switches
+;; to the full one.  SPC D, or `g' in the dashboard, shows the full one either way.
+
+(defcustom sz-dashboard-lightweight (not (daemonp))
+  "Non-nil to keep the dashboard light, without its org sections.
+When nil, the full dashboard replaces the light one once Emacs has been
+idle for a few seconds.  Set it in early-init.el or through Customize; a
+change applies from the next start, and to new workspaces right away."
+  :type 'boolean
+  :group 'convenience)
 
 (defvar sz-dashboard-startup-items
   '((projects  . 5)
@@ -22,7 +30,7 @@
     (gtd-inbox  . 10)
     (clocktable . 3)
     (registers  . 5))
-  "Complete `dashboard-items', shown by `sz/dashboard/open'.")
+  "Complete `dashboard-items', shown by `sz/dashboard/open-full'.")
 
 (use-package dashboard
   :ensure t
@@ -351,7 +359,7 @@ re-rendered when it is on screen."
         dashboard-agenda-tags-format #'sz/dashboard-agenda-colored-tags
         dashboard-items sz-dashboard-startup-items)
 
-  (define-key dashboard-mode-map [remap revert-buffer] #'sz/dashboard/open)
+  (define-key dashboard-mode-map [remap revert-buffer] #'sz/dashboard/open-full)
 
   ;; `sz/dashboard-set-banner' already redraws it for each new client frame (via
   ;; circadian), so only build it here when it is missing.
@@ -361,13 +369,21 @@ re-rendered when it is on screen."
             (dashboard-refresh-buffer))
           (get-buffer dashboard-buffer-name))))
 
-(defun sz/dashboard/open ()
+(defun sz/dashboard/open-full ()
   "Open the full dashboard, rebuilding every section."
   (interactive)
   (require 'dashboard)
   (require 'org)
   (setq dashboard-items sz-dashboard-full-items)
   (dashboard-open))
+
+(defun sz/dashboard/open ()
+  "Open the light or full dashboard, as `sz-dashboard-lightweight' says."
+  (interactive)
+  (if (not sz-dashboard-lightweight)
+      (sz/dashboard/open-full)
+    (setq dashboard-items sz-dashboard-startup-items)
+    (dashboard-open)))
 
 (defun sz/dashboard/upgrade ()
   "Redraw the startup dashboard with every section, leaving windows alone.

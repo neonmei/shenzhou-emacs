@@ -145,26 +145,31 @@
 ;; oc-csl requires citeproc itself; loading it here would pull in org at startup.
 (use-package citeproc :ensure t :defer t)
 
-;;;; --- Org: idle preload (daemon) -----------------------------------------------
-;; Nothing loads org at startup.  A daemon warms it once idle instead, which hides
-;; the first-use pause and starts vulpea's background sync.  Two steps, so that
-;; input is handled in between.
+;;;; --- Org: idle preload -------------------------------------------------------
+;; Nothing loads org at startup.  A daemon, or any Emacs that wants the full
+;; dashboard, warms it once idle instead, which hides the first-use pause and
+;; starts vulpea's background sync.  Two steps, so that input is handled in between.
 
 (declare-function sz/org/agenda-dir-files "sz-gtd")
 (declare-function sz/dashboard/upgrade "sz-dashboard")
+(defvar sz-dashboard-lightweight)
 
 (defun sz/org/preload-agenda-buffers ()
-  "Visit the agenda files and archives, then show them in the dashboard."
+  "Visit the agenda files and archives, then show them in the dashboard.
+The dashboard is left alone when `sz-dashboard-lightweight' is set."
   (mapc #'find-file-noselect (sz/org/agenda-dir-files))
-  (sz/dashboard/upgrade))
+  (unless sz-dashboard-lightweight
+    (sz/dashboard/upgrade)))
 
 (defun sz/org/preload-when-idle ()
-  "Load org, then open the agenda files, after a few idle seconds."
-  (run-with-idle-timer 3 nil #'require 'org)
-  (run-with-idle-timer 5 nil #'sz/org/preload-agenda-buffers))
+  "Load org, then open the agenda files, after a few idle seconds.
+Do nothing in a plain Emacs that keeps the light dashboard."
+  (when (or (daemonp) (not sz-dashboard-lightweight))
+    (run-with-idle-timer 3 nil #'require 'org)
+    (run-with-idle-timer 5 nil #'sz/org/preload-agenda-buffers)))
 
-(when (daemonp)
-  (add-hook 'elpaca-after-init-hook #'sz/org/preload-when-idle))
+;; Decided in the function, not here: custom.el loads after this module.
+(add-hook 'elpaca-after-init-hook #'sz/org/preload-when-idle)
 
 (provide 'sz-org)
 ;;; sz-org.el ends here
