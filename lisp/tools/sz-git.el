@@ -77,8 +77,10 @@ Outside a forge buffer, fall back to `pr-review''s own URL prompt."
   (add-hook 'magit-post-refresh-hook #'diff-hl-magit-post-refresh)
   (add-hook 'dired-mode-hook #'diff-hl-dired-mode))
 
+;; Deferred: loading consult-gh pulls in org.  Its commands are autoloaded.
 (use-package consult-gh
   :ensure t
+  :defer t
   ;; consult-gh-transient.el ships no autoload cookie for its own menu.
   :init (autoload 'consult-gh-transient "consult-gh-transient" nil t)
   :custom

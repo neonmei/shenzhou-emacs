@@ -271,6 +271,11 @@ Prompts for a tier and files the note at {tier}/books/${slug}.org."
                                   . ,(concat "@" key))))))
     (find-file (vulpea-note-path note))))
 
+;; citar does not load org, so without this `citar-open' would run unconfigured
+;; when it is the first org-related command of the session.  Kept out of the
+;; block below, where `:after org' would delay it too.
+(with-eval-after-load 'citar (require 'org))
+
 (use-package citar
   :ensure t
   :after org

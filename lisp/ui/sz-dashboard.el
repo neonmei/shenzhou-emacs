@@ -3,7 +3,27 @@
 ;;; This file shows important information at a glance.
 ;;; Code:
 
-;; use-package with package.el:
+;;;; --- Startup vs full dashboard ----------------------------------------------
+;; The GTD and clocktable sections load org and scan every agenda file, archives
+;; included, so the automatic dashboard leaves them out.  They appear once it is
+;; opened by hand (SPC D, a new workspace) or refreshed with `g'; a daemon adds
+;; them itself after the idle preload in sz-org.el.
+
+(defvar sz-dashboard-startup-items
+  '((projects  . 5)
+    (bookmarks . 5)
+    (registers . 5))
+  "Cheap `dashboard-items' shown at startup.")
+
+(defvar sz-dashboard-full-items
+  '((projects   . 5)
+    (bookmarks  . 5)
+    (gtd-next   . 10)
+    (gtd-inbox  . 10)
+    (clocktable . 3)
+    (registers  . 5))
+  "Complete `dashboard-items', shown by `sz/dashboard/open'.")
+
 (use-package dashboard
   :ensure t
   :config
@@ -329,19 +349,37 @@ re-rendered when it is on screen."
         dashboard-vertically-center-content t
         dashboard-navigation-cycle t
         dashboard-agenda-tags-format #'sz/dashboard-agenda-colored-tags
-        dashboard-items '((projects   . 5)
-                          (bookmarks  . 5)
-                          (gtd-next   . 10)
-                          (gtd-inbox  . 10)
-                          (clocktable . 3)
-                          (registers  . 5)
-                          ))
+        dashboard-items sz-dashboard-startup-items)
 
+  (define-key dashboard-mode-map [remap revert-buffer] #'sz/dashboard/open)
+
+  ;; `sz/dashboard-set-banner' already redraws it for each new client frame (via
+  ;; circadian), so only build it here when it is missing.
   (setq initial-buffer-choice
         (lambda ()
-          (dashboard-refresh-buffer)
-          (get-buffer dashboard-buffer-name)))
-  )
+          (unless (get-buffer dashboard-buffer-name)
+            (dashboard-refresh-buffer))
+          (get-buffer dashboard-buffer-name))))
+
+(defun sz/dashboard/open ()
+  "Open the full dashboard, rebuilding every section."
+  (interactive)
+  (require 'dashboard)
+  (require 'org)
+  (setq dashboard-items sz-dashboard-full-items)
+  (dashboard-open))
+
+(defun sz/dashboard/upgrade ()
+  "Redraw the startup dashboard with every section, leaving windows alone.
+Do nothing when the full dashboard is already in use."
+  (unless (equal dashboard-items sz-dashboard-full-items)
+    (setq dashboard-items sz-dashboard-full-items)
+    (when (get-buffer dashboard-buffer-name)
+      ;; Vertical centering measures the selected window.
+      (if-let* ((win (get-buffer-window dashboard-buffer-name t)))
+          (with-selected-window win
+            (dashboard-insert-startupify-lists t))
+        (dashboard-insert-startupify-lists t)))))
 
 (provide 'sz-dashboard)
 ;;; sz-dashboard.el ends here

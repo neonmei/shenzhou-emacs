@@ -8,15 +8,20 @@
 ;; agent-shell needs shell-maker >= 0.90.1, newer than stable MELPA, so install
 ;; shell-maker + acp + agent-shell from VC.  The Claude Code ACP agent CLI it
 ;; drives is provided on PATH via Nix.
+;; Everything here is deferred: agent-shell requires the other two itself, and
+;; loading it pulls in org.
 (use-package shell-maker
-  :ensure (:host github :repo "xenodium/shell-maker"))
+  :ensure (:host github :repo "xenodium/shell-maker")
+  :defer t)
 
 (use-package acp
-  :ensure (:host github :repo "xenodium/acp.el"))
+  :ensure (:host github :repo "xenodium/acp.el")
+  :defer t)
 
 (use-package agent-shell
   :ensure (:host github :repo "xenodium/agent-shell")
-  :after (shell-maker acp)
+  ;; Ships no autoload cookie of its own, unlike the other agents' commands.
+  :commands (agent-shell-anthropic-start-claude-code)
   :custom
     (agent-shell-preferred-agent-config '(preselect . claude-code))
     (agent-shell-kimi-default-model-id "kimi-code/k3")
@@ -40,7 +45,7 @@
 
 (use-package agent-shell-sidebar
   :ensure (:host github :repo "cmacrae/agent-shell-sidebar")
-  :after agent-shell
+  :defer t
   :custom
   (agent-shell-sidebar-default-config nil)
   (agent-shell-sidebar-locked nil)
@@ -52,6 +57,7 @@
 
 (use-package agent-recall
   :ensure t
+  :defer t
   :config
   (setq agent-recall-search-paths '("~/gongzuo" "~/kaifa/shenzhou")))
 

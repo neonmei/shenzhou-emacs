@@ -47,7 +47,7 @@
   "Create and switch to a new auto-named perspective showing the dashboard."
   (interactive)
   (persp-switch (format "Workspace #%d" (1+ (length (persp-names)))))
-  (dashboard-open)
+  (sz/dashboard/open)
   (delete-other-windows))
 
 (defun sz/workspace/new-named (name)
@@ -58,7 +58,7 @@
   (when (member name (persp-names))
     (user-error "Workspace `%s' already exists" name))
   (persp-switch name)
-  (dashboard-open)
+  (sz/dashboard/open)
   (delete-other-windows))
 
 
